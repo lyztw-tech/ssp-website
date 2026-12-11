@@ -53,5 +53,5 @@ npx tsc --noEmit && npx eslint src/
 4. ~~產品截圖~~ ✅ 已換白天、數字自洽版（dashboard.webp/alerts.webp；夜視原檔保留為 *-night.webp，夜間值班區續用 cctv.webp 夜視畫面）。
    2026-12-11：影像格換成工地照片並標示「照片僅供參考」（dashboard.webp、cams/、app/app-wall、app/app-warroom、app/web-visitor-form），人臉與近處車牌已模糊。即時影像牆是四路照片輪播＋偵測框，座標在 `src/components/cam-data.ts`，信心值為示意。
 5. **SLA 數字確認**：FAQ 寫「故障 24 小時內回應」為保守佔位，需業務拍板。
-6. **價格錨點**：ROI 區寫「每月數萬元量級」，有正式定價後精確化。
+6. **價格錨點**（2026-12-11 起 ROI 區與 FAQ 價格題暫時隱藏）：ROI 區寫「每月數萬元量級」，有正式定價後精確化。
 7. **網域與部署**：未定。

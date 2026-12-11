@@ -6,7 +6,7 @@ import { BeforeAfter, TrustStrip, FrameGlow, Ambient, ToTop } from '@/components
 import { Integrations } from '@/components/integrations';
 import { BoardShowcase, AppShowcase, VisitorStory } from '@/components/field';
 import { Flow } from '@/components/flow';
-import { Deploy, Belief, Plans, Roi, Faq, Cta, Footer } from '@/components/closing';
+import { Deploy, Belief, Plans, Faq, Cta, Footer } from '@/components/closing';
 
 export default function Home() {
   return (
@@ -160,7 +160,7 @@ export default function Home() {
         <Deploy />
         <Belief />
         <Plans />
-        <Roi />
+        {/* 「值不值得」費用比較暫時隱藏；要恢復就放回 <Roi />（components/roi.tsx） */}
         <Faq />
         <TrustStrip />
         <Cta />
