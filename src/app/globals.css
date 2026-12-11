@@ -1817,8 +1817,26 @@ button {
 }
 .cw-tile img {
   position: absolute;
-  max-width: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.35s ease;
 }
+.cw-tile img.on { opacity: 1; }
+.cw-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.cw-tile.alarm::after {
+  box-shadow: inset 0 0 0 2px var(--red), inset 0 0 26px rgba(255, 70, 70, 0.45);
+  animation: cw-alarm 1s ease-in-out infinite alternate;
+}
+@keyframes cw-alarm { from { opacity: 0.45; } to { opacity: 1; } }
 .cw-id {
   position: absolute;
   left: 9px;
@@ -1858,37 +1876,88 @@ button {
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
 }
-.cw-box {
-  position: absolute;
-  border: 1.5px solid var(--teal);
-  border-radius: 4px;
-  box-shadow: 0 0 14px rgba(45, 212, 191, 0.35), inset 0 0 14px rgba(45, 212, 191, 0.08);
-  transition: all 0.9s cubic-bezier(0.3, 0.6, 0.3, 1);
+.cw-det { animation: cw-lock 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+@keyframes cw-lock { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+.cw-det { position: absolute; inset: 0; }
+.cw {
+  --c-p: #2dd4bf;
+  --c-hat: #4ade80;
+  --c-vest: #facc15;
+  --c-m: #60a5fa;
+  --c-bad: #ff5252;
 }
+.cw-box,
+.cw-part { position: absolute; border-radius: 3px; }
+.cw-box { border: 1.5px solid var(--c-p); }
+.cw-box.m { border-color: var(--c-m); }
+.cw-box.bad { border: 2px solid var(--c-bad); box-shadow: 0 0 14px rgba(255, 82, 82, 0.6); }
+.cw-part { border: 1px solid var(--c-hat); }
+.cw-part.vest { border-color: var(--c-vest); }
+.cw-part.bad { border: 1.5px solid var(--c-bad); }
 .cw-box em {
-  position: absolute;
-  left: -1.5px;
-  top: -20px;
   font-style: normal;
-  font-size: 9.5px;
+  font-size: 8.5px;
+  line-height: 1;
   font-weight: 700;
-  color: #03231e;
-  background: var(--teal);
-  border-radius: 4px;
-  padding: 2px 7px;
+  color: #04181c;
+  background: var(--c-p);
+  border-radius: 3px;
+  padding: 2px 4px;
   white-space: nowrap;
 }
+.cw-box.m > em { position: absolute; left: -1.5px; bottom: -1.5px; background: var(--c-m); }
+.cw-box em.hat { background: var(--c-hat); }
+.cw-box em.vest { background: var(--c-vest); }
+.cw-box em.bad { background: var(--c-bad); color: #fff; font-size: 9.5px; padding: 3px 5px; }
+.cw-tags { position: absolute; top: 0; display: flex; flex-direction: column; gap: 1px; align-items: flex-start; }
+.cw-tags.r { left: calc(100% + 3px); }
+.cw-tags.l { right: calc(100% + 3px); align-items: flex-end; }
+.cw-alert {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  color: #fff;
+  background: rgba(190, 28, 28, 0.92);
+  border-radius: 6px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+.cw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: var(--text-2, #a9b6c3);
+}
+.cw-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.cw-legend i { width: 8px; height: 8px; border-radius: 2px; background: #2dd4bf; }
+.cw-legend .hat i { background: #4ade80; }
+.cw-legend .vest i { background: #facc15; }
+.cw-legend .m i { background: #60a5fa; }
+.cw-legend .bad i { background: #ff5252; }
+.cw-legend b { color: var(--text); font-variant-numeric: tabular-nums; }
+.cw-legend .bad.on,
+.cw-legend .bad.on b { color: #ff7b7b; }
+.at-shot { display: block; width: 100%; height: auto; border-radius: 8px; margin-bottom: 10px; }
 
+@media (max-width: 860px) {
+  /* 窄螢幕的告警照片改由時間軸下方的 .demo-mini 顯示 */
+  .alert-toast .at-shot { display: none; }
+}
 @media (max-width: 480px) {
-  .cw-id {
-    font-size: 9.5px;
-    right: 56px;
-  }
-  .cw-box em {
-    top: auto;
-    bottom: -18px;
-    font-size: 8.5px;
-  }
+  /* 手機改一欄大圖，框與標籤才看得清楚 */
+  .cw { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-det,
+  .cw-tile.alarm::after { animation: none; }
 }
 
 /* ── EnvLive 環境監測 ── */

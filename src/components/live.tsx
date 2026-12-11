@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from 'react';
 import { asset } from '@/lib/asset-path';
+import { CAM_FRAMES, type CamBox } from './cam-data';
 
 function useReduced() {
   const [r, setR] = useState(false);
@@ -118,18 +119,63 @@ export function DashLive() {
   );
 }
 
-/* ── 即時影像：工地照片（僅供參考）裁切的 2×2 牆 + AI 掃描框 ── */
+/* ── 即時影像：四路工地照片輪播（僅供參考）+ AI 偵測框 ── */
 export const CW_TILES = [
-  // cctv-site.webp（3200×2000）九宮格 LIVE tile 的實測座標（%），已內縮避開 app 內建標籤列
-  { id: 'CAM-01', name: '南側大門', x0: 33.1, y0: 26.4, x1: 53.6, y1: 46.0, ai: true },
+  // cctv.webp（3200×2000）九宮格 LIVE tile 的實測座標（%），夜間值班區（NightWatch）裁切用
+  { id: 'CAM-01', name: '南側大門', x0: 33.1, y0: 26.4, x1: 53.6, y1: 46.0 },
   { id: 'CAM-02', name: '東側周界', x0: 55.3, y0: 26.4, x1: 75.7, y1: 46.0 },
   { id: 'CAM-03', name: '塔吊區', x0: 77.4, y0: 26.4, x1: 97.9, y1: 46.0 },
   { id: 'CAM-04', name: 'B1 車道', x0: 33.1, y0: 50.2, x1: 53.6, y1: 69.8 },
 ];
 
+// 每張停 4 拍；off 讓四路錯開換張，CAM-03 從告警那張開始（靜態時也看得到案例）
+const CAM_HOLD = 4;
+const CAMS = [
+  { n: 1, off: 0 },
+  { n: 2, off: 1 },
+  { n: 3, off: 10 },
+  { n: 4, off: 3 },
+];
+const BAD_STEPS = ['AI 辨識完成', '現場廣播中', '已通知工安主管'];
+
+const rect = ([l, t, w, h]: number[]) => ({ left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%` });
+
+function CamBoxes({ boxes }: { boxes: CamBox[] }) {
+  return (
+    <>
+      {boxes.map((d, i) => (
+        <div key={i} className="cw-det" style={{ animationDelay: `${i * 90}ms` }}>
+          <span className={`cw-box ${d.k}`} style={rect(d.b)}>
+            {d.k === 'm' && (
+              <em>
+                {d.t} {d.c.toFixed(2)}
+              </em>
+            )}
+            {d.k !== 'm' && d.s && (
+              <span className={`cw-tags ${d.s}`} style={d.b[1] < 16 ? { top: `${((16 - d.b[1]) / d.b[3]) * 100}%` } : undefined}>
+                {d.k === 'bad' ? (
+                  <em className="bad">未戴安全帽 {d.c.toFixed(2)}</em>
+                ) : (
+                  <>
+                    <em>人員 {d.c.toFixed(2)}</em>
+                    <em className="hat">安全帽</em>
+                    {d.vest && <em className="vest">背心</em>}
+                  </>
+                )}
+              </span>
+            )}
+          </span>
+          {d.hat && <span className={`cw-part ${d.k === 'bad' ? 'bad' : 'hat'}`} style={rect(d.hat)} />}
+          {d.vest && <span className="cw-part vest" style={rect(d.vest)} />}
+        </div>
+      ))}
+    </>
+  );
+}
+
 export function CamWall() {
-  const tick = useTick(2600);
-  const [clock, setClock] = useState('01:53');
+  const tick = useTick(1000);
+  const [clock, setClock] = useState('13:30');
   const reduced = useReduced();
   useEffect(() => {
     if (reduced) return;
@@ -139,41 +185,67 @@ export function CamWall() {
     }, 1000);
     return () => clearInterval(t);
   }, [reduced]);
-  // AI 框固定圈在 CAM-01 照片裡的人身上（換照片時要重量座標）
-  const boxPos = { left: '32.5%', top: '17%', width: '10%', height: '29%' };
+
+  const views = CAMS.map(({ n, off }) => {
+    const frames = CAM_FRAMES[n];
+    const phase = (tick + off) % (frames.length * CAM_HOLD);
+    const f = Math.floor(phase / CAM_HOLD);
+    const boxes = frames[f];
+    const bad = boxes.some((d) => d.k === 'bad');
+    // 違規從第 2 張開始：辨識 → 廣播 → 通知，一秒一步
+    const step = bad ? Math.min(phase - CAM_HOLD, BAD_STEPS.length - 1) : -1;
+    return { n, f, boxes, bad, step, total: frames.length };
+  });
+  const all = views.flatMap((v) => v.boxes);
+  const people = all.filter((d) => d.k !== 'm');
+  const bad = people.filter((d) => d.k === 'bad').length;
+  const stats = [
+    { c: 'p', t: '人員', v: people.length },
+    { c: 'hat', t: '安全帽', v: people.length - bad },
+    { c: 'vest', t: '背心', v: people.filter((d) => d.vest).length },
+    { c: 'm', t: '機具', v: all.length - people.length },
+    { c: 'bad', t: '未戴安全帽', v: bad },
+  ];
+
   return (
-    <div className="cw" role="img" aria-label="即時影像監看牆示意">
-      {CW_TILES.map((c) => {
-        const w = c.x1 - c.x0;
-        const h = c.y1 - c.y0;
-        return (
-          <div key={c.id} className="cw-tile">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={asset('/shots/cctv-site.webp')}
-              alt=""
-              style={{
-                width: `${(100 / w) * 100}%`,
-                left: `${(-c.x0 / w) * 100}%`,
-                top: `${(-c.y0 / h) * 100}%`,
-              }}
-            />
-            <span className="cw-id">
-              {c.id} {c.name}
-            </span>
-            <span className="cw-live">
-              <i />
-              LIVE
-            </span>
-            <span className="cw-ts">{clock}</span>
-            {c.ai && (
-              <span className="cw-box" style={boxPos}>
-                <em style={{ top: 'calc(100% + 4px)', bottom: 'auto' }}>人員 0.9{tick % 3 + 1}</em>
+    <div role="img" aria-label="即時影像監看牆示意：四路工地畫面，AI 標出人員、安全帽、背心、機具，並對未戴安全帽的人員告警">
+      <div className="cw">
+        {views.map((v) => {
+          const tile = CW_TILES[v.n - 1];
+          return (
+            <div key={v.n} className={`cw-tile${v.bad ? ' alarm' : ''}`}>
+              {Array.from({ length: v.total }, (_, i) => (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img key={i} className={i === v.f ? 'on' : ''} src={asset(`/shots/cams/cam${v.n}-${i + 1}.webp`)} alt="" loading="lazy" />
+              ))}
+              <CamBoxes key={v.f} boxes={v.boxes} />
+              <span className="cw-id">
+                {tile.id} {tile.name}
               </span>
-            )}
-          </div>
-        );
-      })}
+              <span className="cw-live">
+                <i />
+                LIVE
+              </span>
+              {v.bad ? (
+                <span className="cw-alert">
+                  <b>未戴安全帽</b>
+                  {BAD_STEPS[v.step]}
+                </span>
+              ) : (
+                <span className="cw-ts">{clock}</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="cw-legend">
+        {stats.map((s) => (
+          <span key={s.c} className={`${s.c}${s.c === 'bad' && s.v ? ' on' : ''}`}>
+            <i />
+            {s.t} <b>{s.v}</b>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

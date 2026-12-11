@@ -226,6 +226,8 @@ export function AlertDemo({ onToast }: { onToast: (on: boolean) => void }) {
         <div className={`demo-done${step >= 4 ? ' on' : ''}`}>從偵測到通知，全程不到 3 秒。</div>
         {/* 手機版 payoff：桌機的告警卡跳在右側截圖上，窄螢幕改顯示在時間軸正下方 */}
         <div className={`demo-mini${step >= 3 ? ' on' : ''}`} aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="at-shot" src={asset('/shots/cams/alert.webp')} alt="" width={560} height={352} loading="lazy" />
           <div className="at-h">
             <i />
             未戴安全帽 · 危急
@@ -255,10 +257,12 @@ export function AiModule() {
         </>
       }
       desc="未確實佩戴安全帽、闖入管制區、車牌辨識——AI 看到的那一刻，工安就收到，附照片存證。"
-      mini="偵測項目照職安署寫法：安全帽 · 電子圍籬 · 人員異常"
+      mini="偵測項目照職安署寫法：安全帽 · 電子圍籬 · 人員異常。照片僅供參考"
       extra={<AlertDemo onToast={setToast} />}
       overlay={
         <div className={`alert-toast${toast ? ' on' : ''}`} role="status">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="at-shot" src={asset('/shots/cams/alert.webp')} alt="" width={560} height={352} loading="lazy" />
           <div className="at-h">
             <i />
             未戴安全帽 · 危急
