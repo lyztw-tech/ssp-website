@@ -3244,6 +3244,167 @@ html[data-theme='light'] .ig-hub {
   }
 }
 
+/* ── 區域安全（SafeZone）：平面圖三情境。SVG 內字級單位是圖面座標，隨情境縮放 ── */
+.sz-head { text-align: center; margin-bottom: 34px; }
+.sz-head h3 {
+  text-spacing-trim: space-all;
+  font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.28;
+}
+.sz-head p { margin: 14px auto 0; max-width: 34em; color: var(--text-2); font-size: 17.5px; text-wrap: balance; }
+.sz-body { display: grid; grid-template-columns: 1fr 268px; gap: 26px; align-items: stretch; }
+.sz-stage {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #070b11;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow 0.25s;
+}
+.sz-stage.warn { box-shadow: inset 0 0 0 2px var(--amber); }
+.sz-stage.bad { box-shadow: inset 0 0 0 2px var(--red); }
+.sz-stage svg { display: block; width: 100%; aspect-ratio: 1000 / 560; }
+.sz-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px;
+  background: #111a24;
+  transition: background 0.25s;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.sz-status i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); }
+.sz-stage.warn .sz-status { background: var(--amber); color: #1c1300; }
+.sz-stage.warn .sz-status i { background: #1c1300; }
+.sz-stage.bad .sz-status { background: #c92f2f; color: #fff; }
+.sz-stage.bad .sz-status i { background: #fff; animation: blink 0.8s infinite; }
+
+.sz-site { fill: #0c121a; stroke: rgba(235, 245, 255, 0.14); stroke-width: 2; }
+.sz-road { fill: #161e29; }
+.sz-lane { fill: none; stroke: rgba(235, 245, 255, 0.2); stroke-width: 2; stroke-dasharray: 14 12; }
+.sz-zebra { fill: rgba(235, 245, 255, 0.16); }
+.sz-bldg { fill: #1d2733; stroke: rgba(235, 245, 255, 0.2); stroke-width: 2; }
+.sz svg text { font-family: var(--font); font-weight: 700; fill: #dfe8f1; }
+.sz-name { font-size: 21px; }
+.sz-count { font-size: 25px; }
+.sz-keepout .sz-name,
+.sz-corner .sz-name { font-size: 15px; }
+.sz-corner .sz-name { fill: #93a2b2; }
+.sz-zone { --z: 45, 212, 191; }
+.sz-zone.amber { --z: 251, 191, 36; }
+.sz-zone.blue { --z: 56, 160, 245; }
+.sz-zone.violet { --z: 167, 139, 250; }
+.sz-zone rect { fill: rgba(var(--z), 0.1); stroke: rgba(var(--z), 0.6); stroke-width: 2; transition: fill 0.3s; }
+.sz-zone.hit rect { fill: rgba(var(--z), 0.3); }
+.sz svg .sz-zone .sz-count { fill: rgb(var(--z)); }
+.sz-halo { fill: rgba(45, 212, 191, 0.16); stroke: var(--teal); stroke-width: 1.6; }
+.sz-vest { fill: #f0b429; }
+.sz-hat { fill: #f7fafc; }
+.sz-brim { fill: none; stroke: #7d8b99; stroke-width: 1.6; }
+.sz-p.me .sz-halo { fill: rgba(56, 207, 245, 0.25); stroke: var(--blue); stroke-width: 2.6; }
+.sz-p.warn .sz-halo { fill: rgba(251, 191, 36, 0.25); stroke: var(--amber); stroke-width: 2.4; }
+.sz-p.bad .sz-halo { fill: rgba(244, 91, 91, 0.3); stroke: var(--red); stroke-width: 2.6; }
+.sz-ping { fill: none; stroke: var(--blue); stroke-width: 2; animation: sz-ping 1.4s ease-out infinite; }
+.sz-p.warn .sz-ping { stroke: var(--amber); }
+.sz-p.bad .sz-ping { stroke: var(--red); }
+@keyframes sz-ping {
+  from { transform: scale(0.75); opacity: 0.9; }
+  to { transform: scale(1.8); opacity: 0; }
+}
+.sz-trail { fill: none; stroke: var(--blue); stroke-width: 2.6; stroke-dasharray: 3 8; stroke-linecap: round; opacity: 0.8; }
+.sz-buffer { fill: rgba(251, 191, 36, 0.04); stroke: rgba(251, 191, 36, 0.5); stroke-width: 1.6; stroke-dasharray: 8 7; transition: fill 0.25s; }
+.sz-buffer.on { fill: rgba(251, 191, 36, 0.16); stroke: var(--amber); }
+.sz-keep rect { fill: rgba(244, 91, 91, 0.13); stroke: var(--red); stroke-width: 2.4; transition: fill 0.25s; }
+.sz-keep.on rect { fill: rgba(244, 91, 91, 0.36); }
+.sz svg .sz-keep text { fill: #ffb3b3; }
+.sz-horn circle { fill: #223041; stroke: rgba(235, 245, 255, 0.35); stroke-width: 1.4; }
+.sz-horn path { fill: none; stroke: var(--amber); stroke-width: 2.4; stroke-linecap: round; }
+.sz-horn.on path { stroke: var(--red); }
+.sz-horn path.ic { fill: #dfe8f1; stroke: none; }
+.sz-horn.on path:not(.ic) { animation: blink 0.8s infinite; }
+.sz-truck .bed { fill: #b4703a; }
+.sz-truck .rib { fill: none; stroke: rgba(0, 0, 0, 0.25); stroke-width: 2; }
+.sz-truck .cab { fill: #5c7896; }
+.sz-truck .glass { fill: #c4dcee; }
+.sz-beam { fill: rgba(255, 240, 190, 0.1); }
+.sz-truck.hot .cab { stroke: var(--red); stroke-width: 2.4; }
+.sz-beacon .lamp { fill: #6b5a24; stroke: #05070b; stroke-width: 2; }
+.sz-beacon.on .lamp { fill: #ffc533; }
+.sz-beacon .glow { fill: rgba(255, 197, 51, 0.22); animation: blink 0.7s infinite; }
+.sz-dist { stroke: rgba(235, 245, 255, 0.35); stroke-width: 2; stroke-dasharray: 5 6; }
+.sz-dist.on { stroke: var(--red); stroke-width: 2.6; }
+.sz-m rect { fill: #223041; }
+.sz-m.on rect { fill: #c92f2f; }
+.sz svg .sz-m text { font-size: 19px; fill: #fff; font-variant-numeric: tabular-nums; }
+
+.sz-log { list-style: none; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+.sz-log li { position: relative; padding-left: 26px; opacity: 0.32; transition: opacity 0.35s; line-height: 1.5; }
+.sz-log li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--text-3);
+}
+.sz-log li.on { opacity: 1; }
+.sz-log li.on::before { background: var(--teal); border-color: var(--teal); }
+.sz-log b { display: block; font-size: 17px; }
+.sz-log span { display: block; font-size: 15px; color: var(--text-2); }
+
+.sz-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+.sz-tabs button {
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+  padding: 18px 20px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--text-2);
+  line-height: 1.55;
+  transition: background 0.25s, border-color 0.25s;
+}
+.sz-tabs button:hover { border-color: var(--teal); }
+.sz-tabs button:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.sz-tabs button.on { background: var(--panel); border-color: var(--teal); }
+.sz-tabs b { display: block; font-size: 18.5px; color: var(--text); }
+.sz-tabs span { display: block; margin-top: 4px; font-size: 16px; }
+.sz-tabs i { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--teal); transform-origin: 0 50%; }
+.sz-note { margin-top: 16px; text-align: center; font-size: 15px; color: var(--text-3); }
+@media (max-width: 860px) {
+  .sz-body { grid-template-columns: 1fr; gap: 18px; }
+  /* 固定高度，步驟數不同時版面不跳動 */
+  .sz-log { justify-content: flex-start; gap: 12px; min-height: 236px; }
+  /* 分頁移到圖的上方、只留名稱，點了馬上看得到動畫 */
+  .sz { display: flex; flex-direction: column; }
+  .sz-head { order: -2; margin-bottom: 22px; }
+  .sz-tabs { order: -1; gap: 8px; margin: 0 0 14px; }
+  .sz-tabs button { padding: 10px 6px 12px; text-align: center; border-radius: 11px; }
+  .sz-tabs b { font-size: 15.5px; line-height: 1.4; text-wrap: balance; }
+  .sz-tabs span { display: none; }
+}
+@media (max-width: 640px) {
+  .sz .mod-frame.is-live { padding: 10px; }
+  .sz-log { padding: 4px 8px 8px; }
+  .sz-name { font-size: 34px; }
+  .sz-count { font-size: 36px; }
+  .sz-keepout .sz-name,
+  .sz-corner .sz-name { font-size: 22px; }
+  .sz svg .sz-m text { font-size: 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sz-ping,
+  .sz-status i,
+  .sz-beacon .glow,
+  .sz-horn path { animation: none !important; }
+}
+
 /* 頂部捲動進度條（scroll() timeline；不支援時保持隱形） */
 .scroll-progress {
   position: fixed;

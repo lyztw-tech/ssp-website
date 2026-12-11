@@ -5,6 +5,7 @@ import { DashLive, CamWall, EnvLive, LprFlow, BroadcastLive, ReportLive } from '
 import { BeforeAfter, TrustStrip, FrameGlow, Ambient, ToTop } from '@/components/extras';
 import { Integrations } from '@/components/integrations';
 import { BoardShowcase, AppShowcase, VisitorStory } from '@/components/field';
+import { SafeZone } from '@/components/safezone';
 import { Flow } from '@/components/flow';
 import { Deploy, Belief, Plans, Faq, Cta, Footer } from '@/components/closing';
 
@@ -96,6 +97,7 @@ export default function Home() {
           mini="對接臺灣職安卡進場管理情境"
         />
         <AiModule />
+        <SafeZone />
 
         {/* 第 3 幕 · 說得清 */}
         <Act
