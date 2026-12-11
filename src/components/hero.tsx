@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { asset } from '@/lib/asset-path';
+import { HeroCams } from './live';
 
 /** 滾動時 hero 產品畫面由後傾回正（Apple 式）。 */
 function useHeroTilt() {
@@ -135,6 +136,7 @@ export function Hero() {
         <div className="hero-shot" ref={tiltRef}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={asset('/shots/dashboard.webp')} alt="智慧職安平台戰情室畫面" fetchPriority="high" width={1600} height={1000} />
+          <HeroCams />
         </div>
         <FloatCards />
       </div>

@@ -173,8 +173,64 @@ function CamBoxes({ boxes }: { boxes: CamBox[] }) {
   );
 }
 
-export function CamWall() {
+/** 四路畫面目前各放到哪一張、有沒有違規（影像牆與 hero 大圖共用） */
+function useCamViews() {
   const tick = useTick(1000);
+  return CAMS.map(({ n, off }) => {
+    const frames = CAM_FRAMES[n];
+    const phase = (tick + off) % (frames.length * CAM_HOLD);
+    const f = Math.floor(phase / CAM_HOLD);
+    const boxes = frames[f];
+    const bad = boxes.some((d) => d.k === 'bad');
+    // 違規從第 2 張開始：辨識 → 廣播 → 通知，一秒一步
+    const step = bad ? Math.min(phase - CAM_HOLD, BAD_STEPS.length - 1) : -1;
+    return { n, f, boxes, bad, step, total: frames.length };
+  });
+}
+
+const HERO_SUBS = ['Gate S ・ 車牌辨識', 'East Fence ・ 入侵偵測', 'Tower Crane ・ AI 辨識中', 'Ramp B1 ・ 車輛動線'];
+
+/** hero 戰情室大圖上的四格活畫面，疊在 dashboard.webp 對應位置（座標見 .hc-tile） */
+export function HeroCams() {
+  const views = useCamViews();
+  return (
+    <div className="hc" aria-hidden="true">
+      {views.map((v) => (
+        <div key={v.n} className={`hc-tile hc-${v.n}${v.bad ? ' alarm' : ''}`}>
+          <div className="hc-in">
+            {Array.from({ length: v.total }, (_, i) => (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img key={i} className={i === v.f ? 'on' : ''} src={asset(`/shots/cams/cam${v.n}-${i + 1}.webp`)} alt="" fetchPriority="low" />
+            ))}
+            <CamBoxes key={v.f} boxes={v.boxes} />
+          </div>
+          <b className="hc-id">
+            {CW_TILES[v.n - 1].id} {CW_TILES[v.n - 1].name}
+          </b>
+          <span className="hc-sub">{HERO_SUBS[v.n - 1]}</span>
+          <span className="hc-live">
+            <i />
+            LIVE
+          </span>
+          {v.bad ? (
+            <span className="hc-alert">
+              <b>未戴安全帽</b>
+              {BAD_STEPS[v.step]}
+            </span>
+          ) : (
+            <>
+              <span className="hc-fps">1080p ・ 25fps</span>
+              <span className="hc-ts">13:30</span>
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function CamWall() {
+  const views = useCamViews();
   const [clock, setClock] = useState('13:30');
   const reduced = useReduced();
   useEffect(() => {
@@ -186,16 +242,6 @@ export function CamWall() {
     return () => clearInterval(t);
   }, [reduced]);
 
-  const views = CAMS.map(({ n, off }) => {
-    const frames = CAM_FRAMES[n];
-    const phase = (tick + off) % (frames.length * CAM_HOLD);
-    const f = Math.floor(phase / CAM_HOLD);
-    const boxes = frames[f];
-    const bad = boxes.some((d) => d.k === 'bad');
-    // 違規從第 2 張開始：辨識 → 廣播 → 通知，一秒一步
-    const step = bad ? Math.min(phase - CAM_HOLD, BAD_STEPS.length - 1) : -1;
-    return { n, f, boxes, bad, step, total: frames.length };
-  });
   const all = views.flatMap((v) => v.boxes);
   const people = all.filter((d) => d.k !== 'm');
   const bad = people.filter((d) => d.k === 'bad').length;
