@@ -20,8 +20,8 @@ const SCENES = [
     keyT: 6.4,
     view: [0, 0, 1000, 560],
     steps: [
-      { at: 0.4, t: '人員位置即時上圖', s: '四個區域，同一張平面圖' },
-      { at: 2.0, t: '離開 A 棟，走上施工便道', s: 'A 棟人數 4 → 3' },
+      { at: 0.4, t: '人員位置即時上圖', s: '三個區域，同一張平面圖' },
+      { at: 2.0, t: '離開 A 區，走上施工便道', s: 'A 區人數 4 → 3' },
       { at: 5.0, t: '抵達材料區', s: '材料區人數 2 → 3，自動更新' },
     ],
   },
@@ -31,12 +31,12 @@ const SCENES = [
     desc: '畫好禁區，靠近先提醒，踏進去立刻告警。',
     dur: 10,
     keyT: 4.6,
-    view: [411, 22, 570, 319],
+    view: [92, 22, 893, 500],
     steps: [
-      { at: 1.89, t: '靠近警戒線', s: '現場語音先提醒' },
-      { at: 2.84, t: '踏入開挖區', s: '現場廣播：請立即離開' },
+      { at: 2.05, t: '靠近警戒線', s: '現場語音先提醒' },
+      { at: 2.69, t: '踏入開挖・塔吊區', s: '現場廣播：請立即離開' },
       { at: 4.0, t: '已通知工安主管', s: '附現場畫面與時間' },
-      { at: 6.79, t: '人員離開，解除', s: '全程自動留下紀錄' },
+      { at: 6.95, t: '人員離開，解除', s: '全程自動留下紀錄' },
     ],
   },
   {
@@ -47,7 +47,7 @@ const SCENES = [
     keyT: 3.7,
     view: [170, 96, 540, 302],
     steps: [
-      { at: 0.4, t: '便道轉角，兩側有人和車', s: '建物擋住，彼此看不到' },
+      { at: 0.4, t: '便道轉角，兩側有人和車', s: 'A 區擋住視線，彼此看不到' },
       { at: 2.2, t: '距離過近，轉角示警', s: '警示燈亮起，提醒雙方' },
       { at: 4.0, t: '車停、人停', s: '保持安全距離' },
       { at: 6.2, t: '人員先過，車再走', s: '警示解除' },
@@ -74,19 +74,18 @@ function along(keys: Key[], t: number): [number, number, number] {
   return [last[1], last[2], deg];
 }
 
-/* 情境 1：一人從 A 棟走到材料區，其他人在原區小幅走動 */
+/* 情境 1：一人從 A 區走到材料區，其他人在原區小幅走動 */
 const MOVER: Key[] = [[0, 330, 180], [2, 400, 322], [3.4, 330, 372], [5, 285, 452], [6, 262, 478], [9, 262, 478]];
 const STAFF: { p: P; a: number }[] = [
   { p: [150, 130], a: 20 }, { p: [250, 215], a: 200 }, { p: [390, 138], a: 90 },
-  { p: [700, 130], a: 150 }, { p: [840, 200], a: 300 },
+  { p: [705, 150], a: 150 }, { p: [786, 300], a: 300 }, { p: [738, 400], a: 45 }, { p: [828, 384], a: 160 }, { p: [878, 440], a: 260 },
   { p: [178, 490], a: 0 }, { p: [350, 490], a: 180 },
-  { p: [712, 484], a: 45 }, { p: [782, 470], a: 160 }, { p: [852, 492], a: 260 },
 ];
-/* 情境 2：走近 → 踏入開挖區 → 退回 */
-const INTRUDER: Key[] = [[0, 560, 372], [2.2, 640, 300], [4, 735, 215], [5.5, 735, 215], [7.5, 640, 300], [9, 580, 365], [10, 580, 365]];
-/* 情境 3：砂石車由上往下、人員由左往右，在 A 棟轉角交會 */
+/* 情境 2：走近 → 踏入開挖・塔吊區 → 退回 */
+const INTRUDER: Key[] = [[0, 500, 372], [2.2, 618, 345], [4, 735, 300], [5.5, 735, 300], [7.5, 618, 345], [9, 520, 372], [10, 520, 372]];
+/* 情境 3：砂石車由上往下、人員由左往右，在 A 區轉角交會 */
 const TRUCK: Key[] = [[0, 515, 92], [3.6, 515, 205], [4, 515, 210], [8.2, 515, 210], [10.5, 515, 300]];
-const WALKER: Key[] = [[0, 225, 350], [3.6, 392, 350], [4, 402, 350], [5.6, 402, 350], [8.6, 668, 350], [10.5, 690, 350]];
+const WALKER: Key[] = [[0, 225, 350], [3.6, 392, 350], [4, 402, 350], [5.6, 402, 350], [8.6, 600, 352], [10.5, 606, 352]];
 
 function Person({ at, tone = 'ok', ping, k = 1 }: { k?: number; at: [number, number, number]; tone?: 'ok' | 'warn' | 'bad' | 'me'; ping?: boolean }) {
   return (
@@ -119,19 +118,19 @@ const PLATES = [
   [474, 318, 40, 88, -1], [517, 320, 40, 88, 1.2], [478, 226, 36, 84, 0.8], [518, 224, 36, 84, -1],
   [388, 324, 80, 38, 1], [390, 366, 78, 38, -1.2], [564, 324, 80, 38, -0.8], [566, 366, 78, 38, 1],
 ];
-const CONES: P[] = [[464, 92], [464, 168], [566, 92], [566, 168], [566, 300], [200, 420], [320, 420], [680, 420], [820, 420], [960, 318]];
+const CONES: P[] = [[464, 92], [464, 168], [566, 92], [566, 168], [586, 300], [606, 428], [200, 420], [320, 420]];
 
 /** 平面圖底圖：三個情境共用。夯實土面＋施工便道（輪胎痕、鋼板、三角錐） */
 function Plan() {
   return (
     <g>
       <rect x="20" y="20" width="960" height="520" rx="16" className="sz-site" />
-      <path d="M472 21Q478 120 470 210T458 316Q330 326 210 318T21 324V408Q160 416 300 409T560 414T790 408T979 412V322Q860 314 740 322T574 314Q556 230 562 140T556 21Z" className="sz-haul" />
+      <path d="M472 21Q478 120 470 210T458 316Q330 326 210 318T21 324V408Q160 416 300 409T560 414Q604 410 646 400V328Q604 324 574 314Q556 230 562 140T556 21Z" className="sz-haul" />
       <g className="sz-rut">
         <path d="M499 24Q504 130 498 220T500 330" />
         <path d="M531 24Q536 130 530 220T532 330" />
-        <path d="M24 350Q200 344 380 351T700 347T976 352" />
-        <path d="M24 384Q200 378 380 385T700 381T976 386" />
+        <path d="M24 350Q200 344 380 351T644 349" />
+        <path d="M24 384Q200 378 380 385T644 383" />
       </g>
       {PLATES.map(([x, y, w, h, r]) => (
         <g key={`${x}-${y}`} transform={`rotate(${r} ${x + w / 2} ${y + h / 2})`} className="sz-plate">
@@ -140,6 +139,19 @@ function Plan() {
           <circle cx={x + w - 6} cy={y + h - 6} r="1.8" />
         </g>
       ))}
+      <path d="M676 334L914 326L920 474L682 478Z" className="sz-pit" />
+      <path d="M694 350L898 343L903 458L699 462Z" className="sz-pit in" />
+      <g transform="translate(838 204)" className="sz-crane">
+        <circle r="94" className="reach" />
+        <g transform="rotate(148)">
+          <path d="M-34-5H94V5H-34Z" className="jib" />
+          <path d="M0-5L12 5L24-5L36 5L48-5L60 5L72-5L84 5" className="web" />
+          <rect x="-40" y="-9" width="16" height="18" className="load" />
+          <circle cx="76" r="4.5" className="hook" />
+        </g>
+        <rect x="-11" y="-11" width="22" height="22" className="mast" />
+        <path d="M-11-11L11 11M11-11L-11 11" className="web" />
+      </g>
       {CONES.map(([x, y]) => (
         <g key={`${x}-${y}`} transform={`translate(${x} ${y})`} className="sz-cone">
           <rect x="-5.5" y="-5.5" width="11" height="11" rx="2" />
@@ -152,15 +164,14 @@ function Plan() {
 }
 
 const ZONES = [
-  { n: 'A 棟', x: 60, y: 60, w: 390, h: 240, c: 'teal' },
-  { n: '開挖區', x: 620, y: 60, w: 320, h: 220, c: 'amber' },
+  { n: 'A 區', x: 60, y: 60, w: 390, h: 240, c: 'teal' },
+  { n: '開挖・塔吊區', x: 650, y: 60, w: 290, h: 430, c: 'amber' },
   { n: '材料區', x: 60, y: 430, w: 390, h: 92, c: 'blue' },
-  { n: '吊掛區', x: 580, y: 430, w: 360, h: 92, c: 'violet' },
 ];
 
 function Locate({ t }: { t: number }) {
   const me = along(MOVER, t);
-  const counts = [t < 2 ? 4 : 3, 2, t < 5 ? 2 : 3, 3];
+  const counts = [t < 2 ? 4 : 3, 5, t < 5 ? 2 : 3];
   return (
     <>
       {ZONES.map((z, i) => (
@@ -184,19 +195,19 @@ function Locate({ t }: { t: number }) {
 }
 
 function KeepOut({ t }: { t: number }) {
-  const inside = t >= 2.84 && t < 6.79;
-  const near = !inside && t >= 1.89 && t < 7.73;
+  const inside = t >= 2.69 && t < 6.95;
+  const near = !inside && t >= 2.05 && t < 7.62;
   return (
     <>
       <rect x="60" y="60" width="390" height="240" rx="12" className="sz-bldg" />
-      <rect x="610" y="28" width="350" height="282" rx="20" className={`sz-buffer${near ? ' on' : ''}`} />
+      <rect x="610" y="30" width="358" height="488" rx="20" className={`sz-buffer${near ? ' on' : ''}`} />
       <g className={`sz-keep${inside ? ' on' : ''}`}>
-        <rect x="650" y="60" width="290" height="210" rx="10" />
-        <text x="795" y="118" textAnchor="middle" className="sz-name">
-          開挖區・禁止進入
+        <rect x="650" y="60" width="290" height="430" rx="10" />
+        <text x="795" y="92" textAnchor="middle" className="sz-name">
+          開挖・塔吊區・禁止進入
         </text>
       </g>
-      <g transform="translate(588 262)" className={`sz-horn${inside ? ' on' : near ? ' near' : ''}`}>
+      <g transform="translate(586 262)" className={`sz-horn${inside ? ' on' : near ? ' near' : ''}`}>
         {(inside || near) && (
           <>
             <path d="M12-13a18 18 0 0 1 0 26" />
@@ -223,7 +234,7 @@ function Corner({ t }: { t: number }) {
       <g className="sz-bldg-g">
         <rect x="60" y="60" width="390" height="240" rx="12" className="sz-bldg" />
         <text x="300" y="196" textAnchor="middle" className="sz-name">
-          A 棟（視線死角）
+          A 區（視線死角）
         </text>
       </g>
       <g transform="translate(450 300)" className={`sz-beacon${hot ? ' on' : ''}`}>
@@ -253,8 +264,8 @@ function Corner({ t }: { t: number }) {
 function status(scene: number, t: number): { tone: 'ok' | 'warn' | 'bad'; text: string } {
   if (scene === 0) return { tone: 'ok', text: t < 2 || t >= 5 ? '場內 11 人・全部在區域內' : '場內 11 人・1 人在便道' };
   if (scene === 1) {
-    if (t >= 2.84 && t < 6.79) return { tone: 'bad', text: '有人闖入開挖區' };
-    if (t >= 1.89 && t < 7.73) return { tone: 'warn', text: '接近禁區，請留意' };
+    if (t >= 2.69 && t < 6.95) return { tone: 'bad', text: '有人闖入開挖・塔吊區' };
+    if (t >= 2.05 && t < 7.62) return { tone: 'warn', text: '接近禁區，請留意' };
     return { tone: 'ok', text: '禁區內無人' };
   }
   if (t >= 2.2 && t < 6.2) return { tone: 'bad', text: '轉角有人車接近' };
