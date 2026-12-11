@@ -2651,6 +2651,7 @@ button {
 .ig-lines g.dim line { stroke: rgba(45, 212, 191, 0.07); }
 .ig-lines g.dim circle { opacity: 0.12; }
 .ig-lines g.hot line { stroke: rgba(45, 212, 191, 0.65); stroke-width: 1.6; }
+.ig-lines g.soon line { stroke-dasharray: 5 6; }
 .ig-col {
   display: flex;
   flex-direction: column;
@@ -2698,6 +2699,7 @@ button {
   flex: none;
   letter-spacing: 0.04em;
 }
+.ig-ok.soon { color: var(--amber); }
 .ig-hub-wrap {
   z-index: 1;
   display: grid;

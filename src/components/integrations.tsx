@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * 系統串接架構圖：中央平台 hub，六個現場系統輻射連線，
+ * 系統串接架構圖：中央平台 hub，八個現場系統輻射連線（左右各四），
  * 資料光點沿線流向 hub；hover 高亮該路。窄螢幕退化為卡片格。
  */
 import { useEffect, useRef, useState } from 'react';
@@ -15,7 +15,8 @@ function Ic({ children }: { children: React.ReactNode }) {
   );
 }
 
-const SYSTEMS = [
+// plan：還沒實際串接，標「規劃中」、連線畫虛線；串好後拿掉即可
+const SYSTEMS: { key: string; name: string; desc: string; icon: React.ReactNode; plan?: boolean }[] = [
   {
     key: 'face',
     name: '人臉門禁',
@@ -53,6 +54,19 @@ const SYSTEMS = [
     ),
   },
   {
+    key: 'locate',
+    name: '人員定位',
+    desc: 'UWB／藍牙 · 即時位置',
+    plan: true,
+    icon: (
+      <Ic>
+        <path d="M12 21c4-4.4 6-7.7 6-10.5a6 6 0 0 0-12 0C6 13.3 8 16.6 12 21Z" />
+        <circle cx="12" cy="10.5" r="2.2" stroke="var(--teal)" />
+        <path d="M3.2 6.5a10 10 0 0 1 3-3.5M20.8 6.5a10 10 0 0 0-3-3.5" stroke="var(--teal)" />
+      </Ic>
+    ),
+  },
+  {
     key: 'env',
     name: '環境感測',
     desc: 'PM2.5 · 噪音 · 風速 · 水位',
@@ -86,13 +100,29 @@ const SYSTEMS = [
       </Ic>
     ),
   },
+  {
+    key: 'collide',
+    name: '人車防碰撞',
+    desc: 'UWB／藍牙 · 轉角示警',
+    plan: true,
+    icon: (
+      <Ic>
+        <path d="M2.5 16V9.5h7V16M9.5 11.5h3l2 2.3V16M2.5 16h12" />
+        <circle cx="5.5" cy="17.5" r="1.5" />
+        <circle cx="11.5" cy="17.5" r="1.5" />
+        <circle cx="20" cy="9" r="1.7" />
+        <path d="M20 11.5v4M20 15.5l-1.5 3.5M20 15.5l1.5 3.5" />
+        <path d="M13 7.5a5 5 0 0 1 3.5-3M14.8 9.3a3 3 0 0 1 1.7-1.6" stroke="var(--teal)" />
+      </Ic>
+    ),
+  },
 ];
 
 export function Integrations() {
   const boxRef = useRef<HTMLDivElement>(null);
   const hubRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef(new Map<string, HTMLDivElement>());
-  const [lines, setLines] = useState<{ key: string; x1: number; y1: number; x2: number; y2: number }[]>([]);
+  const [lines, setLines] = useState<{ key: string; plan?: boolean; x1: number; y1: number; x2: number; y2: number }[]>([]);
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
@@ -107,7 +137,7 @@ export function Integrations() {
       }
       const hx = hub.left - b.left + hub.width / 2;
       const hy = hub.top - b.top + hub.height / 2;
-      const out: { key: string; x1: number; y1: number; x2: number; y2: number }[] = [];
+      const out: { key: string; plan?: boolean; x1: number; y1: number; x2: number; y2: number }[] = [];
       for (const s of SYSTEMS) {
         const el = nodeRefs.current.get(s.key);
         if (!el) continue;
@@ -116,7 +146,7 @@ export function Integrations() {
         // 從卡片靠 hub 的一側出線
         const onLeft = r.left - b.left + r.width / 2 < hx;
         const cx = onLeft ? r.right - b.left : r.left - b.left;
-        out.push({ key: s.key, x1: cx, y1: cy, x2: hx, y2: hy });
+        out.push({ key: s.key, plan: s.plan, x1: cx, y1: cy, x2: hx, y2: hy });
       }
       setLines(out);
     }
@@ -125,6 +155,25 @@ export function Integrations() {
     ro.observe(box);
     return () => ro.disconnect();
   }, []);
+
+  const node = (s: (typeof SYSTEMS)[number]) => (
+    <div
+      key={s.key}
+      className={`ig-node${active === s.key ? ' on' : ''}`}
+      ref={(el) => {
+        if (el) nodeRefs.current.set(s.key, el);
+      }}
+      onMouseEnter={() => setActive(s.key)}
+      onMouseLeave={() => setActive(null)}
+    >
+      <span className="ig-ic">{s.icon}</span>
+      <div>
+        <b>{s.name}</b>
+        <span>{s.desc}</span>
+      </div>
+      <i className={`ig-ok${s.plan ? ' soon' : ''}`}>{s.plan ? '○ 規劃中' : '● 已串接'}</i>
+    </div>
+  );
 
   return (
     <section id="integrations">
@@ -146,33 +195,18 @@ export function Integrations() {
           <div className="ig" ref={boxRef}>
             <svg className="ig-lines" aria-hidden="true">
               {lines.map((l) => (
-                <g key={l.key} className={active && active !== l.key ? 'dim' : active === l.key ? 'hot' : ''}>
+                <g key={l.key} className={`${active && active !== l.key ? 'dim' : active === l.key ? 'hot' : ''}${l.plan ? ' soon' : ''}`}>
                   <line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />
-                  <circle r="3">
-                    <animateMotion dur="2.6s" repeatCount="indefinite" path={`M ${l.x1} ${l.y1} L ${l.x2} ${l.y2}`} />
-                  </circle>
+                  {!l.plan && (
+                    <circle r="3">
+                      <animateMotion dur="2.6s" repeatCount="indefinite" path={`M ${l.x1} ${l.y1} L ${l.x2} ${l.y2}`} />
+                    </circle>
+                  )}
                 </g>
               ))}
             </svg>
             <div className="ig-col left">
-              {SYSTEMS.slice(0, 3).map((s) => (
-                <div
-                  key={s.key}
-                  className={`ig-node${active === s.key ? ' on' : ''}`}
-                  ref={(el) => {
-                    if (el) nodeRefs.current.set(s.key, el);
-                  }}
-                  onMouseEnter={() => setActive(s.key)}
-                  onMouseLeave={() => setActive(null)}
-                >
-                  <span className="ig-ic">{s.icon}</span>
-                  <div>
-                    <b>{s.name}</b>
-                    <span>{s.desc}</span>
-                  </div>
-                  <i className="ig-ok">● 已串接</i>
-                </div>
-              ))}
+              {SYSTEMS.slice(0, 4).map(node)}
             </div>
             <div className="ig-hub-wrap">
               <div className="ig-hub" ref={hubRef}>
@@ -182,24 +216,7 @@ export function Integrations() {
               </div>
             </div>
             <div className="ig-col right">
-              {SYSTEMS.slice(3).map((s) => (
-                <div
-                  key={s.key}
-                  className={`ig-node${active === s.key ? ' on' : ''}`}
-                  ref={(el) => {
-                    if (el) nodeRefs.current.set(s.key, el);
-                  }}
-                  onMouseEnter={() => setActive(s.key)}
-                  onMouseLeave={() => setActive(null)}
-                >
-                  <span className="ig-ic">{s.icon}</span>
-                  <div>
-                    <b>{s.name}</b>
-                    <span>{s.desc}</span>
-                  </div>
-                  <i className="ig-ok">● 已串接</i>
-                </div>
-              ))}
+              {SYSTEMS.slice(4).map(node)}
             </div>
           </div>
         </Rv>
