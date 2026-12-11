@@ -110,7 +110,7 @@ export function AppShowcase() {
           <p>
             保全巡到哪，工地就跟到哪——現場影像即時縮圖、告警確認結案、訪客掃碼放行，都在口袋裡。前一秒發生的事，這一秒就在手機上。
           </p>
-          <div className="mini">iOS App · 即時推送 · 畫面為產品介面示意</div>
+          <div className="mini">iOS App · 即時推送 · 畫面為產品介面示意，現場照片僅供參考</div>
           <a className="appstore-badge" href={APP_STORE_URL} aria-label="在 App Store 下載智慧職安 App">
             {/* Apple 官方徽章（繁中·白色深底版）— 取自 Apple Marketing Tools */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -149,7 +149,7 @@ const STORY = [
     src: '/shots/app/web-visitor-form.webp',
     w: 780,
     h: 1511,
-    alt: '訪客手機用瀏覽器開啟自助登記表單，含真實 Safari 網址列（已遮蔽網域）',
+    alt: '訪客手機用瀏覽器開啟自助登記表單，現場照片僅供參考',
     who: '訪客的手機',
     t: '掃碼，自己填',
     d: '姓名、車牌、來訪事由，附上現場照片。用相機掃就開，不用下載任何 App。',

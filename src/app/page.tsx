@@ -53,7 +53,7 @@ export default function Home() {
             </>
           }
           desc="4／9 宮格加平面圖點位，雙擊開浮動視窗。夜間紅外線畫面照樣看得清，AI 同步在畫面上圈人。"
-          mini="畫面為真實系統夜視影像 · 支援既有攝影機 RTSP／ONVIF"
+          mini="現場照片僅供參考 · 支援既有攝影機 RTSP／ONVIF"
         />
         <ModSplit
           id="m-env"

@@ -154,7 +154,7 @@ export function Hero() {
             <span>一個人就看得住</span>
           </div>
         </div>
-        <p className="stats-proof">本頁所有產品畫面，皆擷取自真實運行中的工地系統。</p>
+        <p className="stats-proof">產品介面擷取自實際系統，現場照片僅供參考。</p>
       </div>
     </section>
   );

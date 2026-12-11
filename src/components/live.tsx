@@ -118,9 +118,9 @@ export function DashLive() {
   );
 }
 
-/* ── 即時影像：真夜視畫面裁切的 2×2 牆 + AI 掃描框 ── */
+/* ── 即時影像：工地照片（僅供參考）裁切的 2×2 牆 + AI 掃描框 ── */
 export const CW_TILES = [
-  // cctv.webp（3200×2000）九宮格 LIVE tile 的實測座標（%），已內縮避開 app 內建標籤列
+  // cctv-site.webp（3200×2000）九宮格 LIVE tile 的實測座標（%），已內縮避開 app 內建標籤列
   { id: 'CAM-01', name: '南側大門', x0: 33.1, y0: 26.4, x1: 53.6, y1: 46.0, ai: true },
   { id: 'CAM-02', name: '東側周界', x0: 55.3, y0: 26.4, x1: 75.7, y1: 46.0 },
   { id: 'CAM-03', name: '塔吊區', x0: 77.4, y0: 26.4, x1: 97.9, y1: 46.0 },
@@ -139,12 +139,8 @@ export function CamWall() {
     }, 1000);
     return () => clearInterval(t);
   }, [reduced]);
-  // AI 框在 tile 內緩慢換位
-  const boxPos = [
-    { left: '18%', top: '34%', width: '26%', height: '48%' },
-    { left: '46%', top: '30%', width: '24%', height: '52%' },
-    { left: '30%', top: '38%', width: '28%', height: '46%' },
-  ][tick % 3];
+  // AI 框固定圈在 CAM-01 照片裡的人身上（換照片時要重量座標）
+  const boxPos = { left: '32.5%', top: '17%', width: '10%', height: '29%' };
   return (
     <div className="cw" role="img" aria-label="即時影像監看牆示意">
       {CW_TILES.map((c) => {
@@ -154,7 +150,7 @@ export function CamWall() {
           <div key={c.id} className="cw-tile">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={asset('/shots/cctv.webp')}
+              src={asset('/shots/cctv-site.webp')}
               alt=""
               style={{
                 width: `${(100 / w) * 100}%`,
@@ -172,7 +168,7 @@ export function CamWall() {
             <span className="cw-ts">{clock}</span>
             {c.ai && (
               <span className="cw-box" style={boxPos}>
-                <em>人員 0.9{tick % 3 + 1}</em>
+                <em style={{ top: 'calc(100% + 4px)', bottom: 'auto' }}>人員 0.9{tick % 3 + 1}</em>
               </span>
             )}
           </div>
