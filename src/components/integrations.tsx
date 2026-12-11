@@ -15,7 +15,7 @@ function Ic({ children }: { children: React.ReactNode }) {
   );
 }
 
-// plan：還沒實際串接，標「規劃中」、連線畫虛線；串好後拿掉即可
+// plan：還沒實際串接，標「可導入」、連線畫虛線；串好後拿掉即可
 const SYSTEMS: { key: string; name: string; desc: string; icon: React.ReactNode; plan?: boolean }[] = [
   {
     key: 'face',
@@ -171,7 +171,7 @@ export function Integrations() {
         <b>{s.name}</b>
         <span>{s.desc}</span>
       </div>
-      <i className={`ig-ok${s.plan ? ' soon' : ''}`}>{s.plan ? '○ 規劃中' : '● 已串接'}</i>
+      <i className={`ig-ok${s.plan ? ' soon' : ''}`}>{s.plan ? '○ 可導入' : '● 已串接'}</i>
     </div>
   );
 
