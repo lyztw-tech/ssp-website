@@ -193,43 +193,11 @@ button {
   font-size: 17px;
   letter-spacing: 0.02em;
 }
-/* 品牌標記：掃描光圈＋活動偵測藍點（呼應「一眼掌握」與全站 LIVE／掃描語言） */
+/* 品牌商標 */
 .nav-mark {
-  position: relative;
-  display: grid;
-  place-items: center;
   flex: none;
-  width: 23px;
-  height: 23px;
-}
-.nav-mark-ring {
-  stroke: var(--line-2);
-  transition: stroke 0.3s;
-}
-.nav-logo:hover .nav-mark-ring {
-  stroke: rgba(45, 212, 191, 0.55);
-}
-.nav-mark::before {
-  content: '';
-  position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  border: 1px solid rgba(45, 212, 191, 0.4);
-  opacity: 0;
-  animation: mark-ping 3.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
-}
-@keyframes mark-ping {
-  0% { transform: scale(0.55); opacity: 0; }
-  15% { opacity: 0.65; }
-  70% { transform: scale(1.28); opacity: 0; }
-  100% { opacity: 0; }
-}
-.nav-mark-blip {
-  animation: blink 2.6s infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .nav-mark::before { animation: none; opacity: 0; }
-  .nav-mark-blip { animation: none; }
+  width: auto;
+  height: 25px;
 }
 .nav-links {
   display: flex;
@@ -2727,14 +2695,11 @@ button {
   color: var(--text-3);
   letter-spacing: 0.06em;
 }
-.ig-hub-ring {
+.ig-hub-mark {
   display: block;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 3px solid var(--teal);
-  margin: 0 auto 9px;
-  animation: lg-pulse 2.4s infinite;
+  width: auto;
+  height: 30px;
+  margin: 0 auto 10px;
 }
 .ig-note {
   text-align: center;

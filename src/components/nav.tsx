@@ -37,7 +37,7 @@ export function Nav() {
       <i className="scroll-progress" aria-hidden="true" />
       <div className="nav-in">
         <a href="#top" className="nav-logo">
-          <NavMark gradId="nav-mark-grad-header" />
+          <NavMark />
           智慧職安平台
         </a>
         <nav className="nav-links">

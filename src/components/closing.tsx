@@ -255,7 +255,7 @@ export function Footer() {
       <div className="wrap">
         <div className="footer-in">
           <span className="nav-logo">
-            <NavMark gradId="nav-mark-grad-footer" />
+            <NavMark />
             智慧職安平台
           </span>
           <nav className="footer-links">
@@ -279,7 +279,7 @@ export function Footer() {
             <div>
               <dt>Email</dt>
               <dd>
-                <a href="mailto:lyztw@lyztw.com">lyztw@lyztw.com</a>
+                <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
               </dd>
             </div>
             <div>

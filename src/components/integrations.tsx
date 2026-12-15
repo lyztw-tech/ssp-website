@@ -5,6 +5,7 @@
  * 資料光點沿線流向 hub；hover 高亮該路。窄螢幕退化為卡片格。
  */
 import { useEffect, useRef, useState } from 'react';
+import { NavMark } from './nav-mark';
 import { Rv } from './reveal';
 
 function Ic({ children }: { children: React.ReactNode }) {
@@ -210,7 +211,7 @@ export function Integrations() {
             </div>
             <div className="ig-hub-wrap">
               <div className="ig-hub" ref={hubRef}>
-                <i className="ig-hub-ring" aria-hidden="true" />
+                <NavMark className="ig-hub-mark" />
                 <b>智慧職安平台</b>
                 <span>戰情室 · 告警 · 日報</span>
               </div>
